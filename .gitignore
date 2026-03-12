@@ -12,10 +12,6 @@ dist
 dist-ssr
 *.local
 
-# Capacitor native platforms (regenerated via `npx cap add` + `npx cap sync`)
-android/
-ios/
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

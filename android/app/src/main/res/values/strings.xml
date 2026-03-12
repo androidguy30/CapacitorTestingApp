@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Capacitor Vercel Tester</string>
+    <string name="title_activity_main">Capacitor Vercel Tester</string>
+    <string name="package_name">com.vercel.capacitortesting</string>
+    <string name="custom_url_scheme">com.vercel.capacitortesting</string>
+</resources>
