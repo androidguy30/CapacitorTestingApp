@@ -443,6 +443,90 @@
   border-radius: 4px;
 }
 
+/* ==================== Iframe Blocked State ==================== */
+.iframe-blocked {
+  text-align: center;
+  padding: 2rem 1.5rem;
+  max-width: 480px;
+  overflow-y: auto;
+  max-height: 100%;
+}
+
+.blocked-icon {
+  font-size: 3rem;
+  margin-bottom: 0.75rem;
+}
+
+.iframe-blocked h2 {
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.iframe-blocked p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.25rem;
+  line-height: 1.6;
+}
+
+.iframe-blocked code {
+  background: var(--bg-card);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.8em;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+}
+
+.blocked-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 0.65rem 1.5rem;
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.blocked-help {
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.blocked-help h4 {
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.blocked-help pre {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem;
+  overflow-x: auto;
+  font-size: 0.75rem;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  line-height: 1.5;
+  color: var(--success);
+}
+
 /* Safe area handling for notched devices */
 @supports (padding-top: env(safe-area-inset-top)) {
   .app-header,

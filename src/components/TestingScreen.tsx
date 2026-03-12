@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
+import { Browser } from '@capacitor/browser';
 import type { VercelDeployment, DeviceTestInfo } from '../types';
 import { getDeploymentUrl } from '../vercel-api';
 
@@ -33,11 +34,25 @@ export function TestingScreen({
   const [showInfo, setShowInfo] = useState(false);
   const [isLandscape, setIsLandscape] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
+  const [iframeBlocked, setIframeBlocked] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const url = getDeploymentUrl(deployment);
 
   const reload = useCallback(() => {
+    setIframeBlocked(false);
     setIframeKey((k) => k + 1);
+  }, []);
+
+  const openInBrowser = useCallback(async () => {
+    try {
+      await Browser.open({ url, presentationStyle: 'fullscreen' });
+    } catch {
+      window.open(url, '_blank');
+    }
+  }, [url]);
+
+  const handleIframeError = useCallback(() => {
+    setIframeBlocked(true);
   }, []);
 
   const getIframeStyle = (): React.CSSProperties => {
@@ -67,6 +82,9 @@ export function TestingScreen({
           </span>
         </div>
         <div className="testing-actions">
+          <button className="btn-icon" onClick={openInBrowser} title="Open in Browser">
+            &#8599;
+          </button>
           <button className="btn-icon" onClick={reload} title="Reload">
             &#8635;
           </button>
@@ -131,23 +149,81 @@ export function TestingScreen({
       )}
 
       <div className="iframe-container">
-        <div className="iframe-wrapper" style={getIframeStyle()}>
-          <iframe
-            key={iframeKey}
-            ref={iframeRef}
-            src={url}
-            title={`Testing ${deployment.name}`}
-            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
-            style={{ width: '100%', height: '100%', border: 'none' }}
-          />
-        </div>
-        {currentViewport.width > 0 && (
-          <div className="viewport-label">
-            {currentViewport.label} &mdash;{' '}
-            {isLandscape
-              ? `${currentViewport.height}×${currentViewport.width}`
-              : `${currentViewport.width}×${currentViewport.height}`}
+        {iframeBlocked ? (
+          <div className="iframe-blocked">
+            <div className="blocked-icon">&#128683;</div>
+            <h2>Iframe Blocked by CSP</h2>
+            <p>
+              This deployment has <code>frame-ancestors 'none'</code> set in its
+              Content Security Policy, which prevents it from loading in an iframe.
+            </p>
+            <div className="blocked-actions">
+              <button className="btn-primary" onClick={openInBrowser}>
+                Open in In-App Browser
+              </button>
+              <button className="btn-secondary" onClick={reload}>
+                Retry in Iframe
+              </button>
+            </div>
+            <div className="blocked-help">
+              <h4>To enable iframe testing, add this to your project's <code>vercel.json</code>:</h4>
+              <pre>{`{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self' *;"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "ALLOWALL"
+        }
+      ]
+    }
+  ]
+}`}</pre>
+            </div>
           </div>
+        ) : (
+          <>
+            <div className="iframe-wrapper" style={getIframeStyle()}>
+              <iframe
+                key={iframeKey}
+                ref={iframeRef}
+                src={url}
+                title={`Testing ${deployment.name}`}
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
+                onError={handleIframeError}
+                onLoad={() => {
+                  // Detect CSP block: if iframe loaded but is empty/error page
+                  try {
+                    const iframe = iframeRef.current;
+                    if (iframe) {
+                      // Cross-origin access will throw — that's expected and fine.
+                      // CSP blocks show as about:blank or error pages.
+                      const loc = iframe.contentWindow?.location?.href;
+                      if (loc === 'about:blank' || loc?.startsWith('chrome-error://')) {
+                        setIframeBlocked(true);
+                      }
+                    }
+                  } catch {
+                    // Cross-origin — iframe loaded successfully
+                  }
+                }}
+                style={{ width: '100%', height: '100%', border: 'none' }}
+              />
+            </div>
+            {currentViewport.width > 0 && (
+              <div className="viewport-label">
+                {currentViewport.label} &mdash;{' '}
+                {isLandscape
+                  ? `${currentViewport.height}×${currentViewport.width}`
+                  : `${currentViewport.width}×${currentViewport.height}`}
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
